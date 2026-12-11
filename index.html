@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEGEND USER GENERATOR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b12;color:white;font-family:Arial,sans-serif;padding:20px}
+main{max-width:750px;margin:auto}
+header{text-align:center;padding:25px}
+h1{color:#f4c542}
+p{color:#aaa}
+.card{background:#151a28;border:1px solid #30384a;border-radius:16px;padding:18px;margin-bottom:15px}
+label{display:block;margin:13px 0 7px;color:#ddd}
+input,select{width:100%;padding:12px;background:#0c101a;color:white;border:1px solid #39435a;border-radius:9px;font-size:16px}
+button{padding:12px;border:0;border-radius:9px;background:#f4c542;color:#111;font-weight:bold;font-size:15px;cursor:pointer;margin:5px 2px}
+.secondary{background:#303b52;color:white}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:15px}
+.item{background:#0c101a;border:1px solid #30384a;border-radius:9px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:5px;direction:ltr;overflow-wrap:anywhere}
+.item button{padding:7px;margin:0}
+.actions{margin-top:15px}
+small{color:#aaa;line-height:2}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>✦ LEGEND ✦</h1>
+<h2>USER GENERATOR</h2>
+<p>مولّد اليوزرات الاحترافي</p>
+</header>
+
+<section class="card">
+<label>المنصة</label>
+<select id="platform">
+<option value="general">عام</option>
+<option value="discord">Discord</option>
+<option value="instagram">Instagram</option>
+<option value="tiktok">TikTok</option>
+<option value="roblox">Roblox</option>
+<option value="twitch">Twitch</option>
+<option value="youtube">YouTube</option>
+</select>
+
+<label>نوع اليوزر</label>
+<select id="style">
+<option value="mix">متنوع</option>
+<option value="letters">حروف فقط</option>
+<option value="digits">أرقام فقط</option>
+<option value="alnum">حروف وأرقام</option>
+<option value="cool">فخم</option>
+</select>
+
+<label>طول اليوزر</label>
+<input id="length" type="number" min="2" max="30" value="5">
+
+<label>عدد اليوزرات</label>
+<input id="amount" type="number" min="1" max="1000" value="50">
+
+<label>بداية اليوزر (اختياري)</label>
+<input id="prefix" maxlength="20" placeholder="مثال: legend">
+
+<label>نهاية اليوزر (اختياري)</label>
+<input id="suffix" maxlength="20" placeholder="مثال: 7">
+
+<label><input id="unique" type="checkbox" checked style="width:auto"> منع التكرار</label>
+<label><input id="lower" type="checkbox" checked style="width:auto"> أحرف صغيرة</label>
+
+<div class="actions">
+<button onclick="generate()">⚡ توليد اليوزرات</button>
+<button class="secondary" onclick="clearResults()">مسح</button>
+</div>
+</section>
+
+<section class="card">
+<h3>النتائج: <span id="count">0</span></h3>
+<button onclick="copyAll()">نسخ الكل</button>
+<button class="secondary" onclick="download()">تحميل TXT</button>
+<div class="results" id="results">
+<p>نتائج التوليد ستظهر هنا.</p>
+</div>
+</section>
+
+<p><small>تنبيه: الأداة تولّد اقتراحات فقط ولا تؤكد توفر اليوزر في المنصات.</small></p>
+</main>
+
+<script>
+let usernames=[];
+
+function generate(){
+ const platform=document.getElementById('platform').value;
+ const style=document.getElementById('style').value;
+ const length=Math.max(2,Math.min(30,Number(document.getElementById('length').value)||5));
+ const amount=Math.max(1,Math.min(1000,Number(document.getElementById('amount').value)||50));
+ const prefix=document.getElementById('prefix').value.trim();
+ const suffix=document.getElementById('suffix').value.trim();
+ const lower=document.getElementById('lower').checked;
+ const unique=document.getElementById('unique').checked;
+
+ const limits={general:30,discord:32,instagram:30,tiktok:24,roblox:20,twitch:25,youtube:30};
+ const max=limits[platform];
+ const target=Math.max(2,Math.min(length,max-prefix.length-suffix.length));
+ const letters=lower?'abcdefghijklmnopqrstuvwxyz':'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+ const digits='0123456789';
+ const cool=['void','shadow','nova','ghost','viper','blaze','zen','frost','echo','raven','legend','storm','zero'];
+ let chars=letters;
+
+ if(style==='digits')chars=digits;
+ if(style==='alnum'||style==='mix'||style==='cool')chars+=digits;
+
+ const allowed={
+ general:/[^a-zA-Z0-9._-]/g,
+ discord:/[^a-z0-9_.]/g,
+ instagram:/[^a-z0-9._]/g,
+ tiktok:/[^a-z0-9._]/g,
+ roblox:/[^a-z0-9_]/g,
+ twitch:/[^a-z0-9_]/g,
+ youtube:/[^a-zA-Z0-9._-]/g
+ };
+
+ const set=new Set();
+ const output=[];
+ let tries=0;
+
+ while(output.length<amount && tries<amount*100){
+   tries++;
+   let core='';
+   if(style==='cool' && Math.random()<0.5){
+     core=cool[Math.floor(Math.random()*cool.length)];
+   }
+   while(core.length<target)core+=chars[Math.floor(Math.random()*chars.length)];
+   core=core.slice(0,target);
+   let name=(prefix+core+suffix).replace(allowed[platform],'');
+   if(lower)name=name.toLowerCase();
+   if(name.length<2||name.length>max)continue;
+   if(unique){
+     if(set.has(name))continue;
+     set.add(name);
+   }
+   output.push(name);
+ }
+ usernames=output;
+ render();
+}
+
+function render(){
+ const root=document.getElementById('results');
+ root.innerHTML='';
+ document.getElementById('count').textContent=usernames.length;
+ if(!usernames.length){root.textContent='لم يتم توليد أي يوزر.';return;}
+ usernames.forEach(name=>{
+   const item=document.createElement('div');
+   item.className='item';
+   const span=document.createElement('span');
+   span.textContent=name;
+   const btn=document.createElement('button');
+   btn.textContent='نسخ';
+   btn.onclick=()=>copyText(name);
+   item.append(span,btn);
+   root.appendChild(item);
+ });
+}
+
+async function copyText(text){
+ try{
+   await navigator.clipboard.writeText(text);
+   alert('تم النسخ!');
+ }catch(e){
+   const t=document.createElement('textarea');
+   t.value=text;document.body.appendChild(t);
+   t.select();document.execCommand('copy');t.remove();
+   alert('تم النسخ!');
+ }
+}
+
+function copyAll(){
+ if(!usernames.length)return alert('ولد يوزرات أولاً');
+ copyText(usernames.join('\n'));
+}
+
+function download(){
+ if(!usernames.length)return alert('ولد يوزرات أولاً');
+ const blob=new Blob(['\uFEFF'+usernames.join('\n')],{type:'text/plain;charset=utf-8'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;a.download='LEGEND-USERNAMES.txt';
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function clearResults(){
+ usernames=[];
+ render();
+}
+</script>
+</body>
+</html>
