@@ -1,199 +1,85 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09090f">
 <title>LEGEND USER GENERATOR</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#090b12;color:white;font-family:Arial,sans-serif;padding:20px}
-main{max-width:750px;margin:auto}
-header{text-align:center;padding:25px}
-h1{color:#f4c542}
-p{color:#aaa}
-.card{background:#151a28;border:1px solid #30384a;border-radius:16px;padding:18px;margin-bottom:15px}
-label{display:block;margin:13px 0 7px;color:#ddd}
-input,select{width:100%;padding:12px;background:#0c101a;color:white;border:1px solid #39435a;border-radius:9px;font-size:16px}
-button{padding:12px;border:0;border-radius:9px;background:#f4c542;color:#111;font-weight:bold;font-size:15px;cursor:pointer;margin:5px 2px}
-.secondary{background:#303b52;color:white}
-.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:15px}
-.item{background:#0c101a;border:1px solid #30384a;border-radius:9px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:5px;direction:ltr;overflow-wrap:anywhere}
-.item button{padding:7px;margin:0}
-.actions{margin-top:15px}
-small{color:#aaa;line-height:2}
+:root{--bg:#09090f;--panel:#11111b;--panel2:#171725;--line:#29293d;--purple:#9b5cff;--pink:#c084fc;--text:#f5f3ff;--muted:#a5a2b8;--green:#35d39a;--red:#ff657a;--yellow:#ffc857}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#332052 0,transparent 45%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{width:min(920px,94%);margin:34px auto}.top{text-align:center;margin-bottom:24px}.logo{display:inline-grid;place-items:center;width:62px;height:62px;border:1px solid #7142a8;border-radius:19px;background:linear-gradient(145deg,#24133b,#11111b);font-size:27px;color:#d8b7ff;box-shadow:0 0 35px #8b4dff30}
+h1{font-size:clamp(25px,5vw,38px);letter-spacing:1.5px;margin:12px 0 5px}.grad{background:linear-gradient(90deg,#c084fc,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}.sub{color:var(--muted);font-size:14px}
+.panel{background:#11111bdc;border:1px solid var(--line);border-radius:19px;padding:20px;margin:14px 0;box-shadow:0 12px 40px #0003}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}label{font-size:13px;color:#d9d4e8;font-weight:650}
+input,select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);font:inherit;outline:none}input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #9b5cff20}
+.checks{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;color:var(--muted);font-size:13px}.checks label{display:flex;align-items:center;gap:7px;font-weight:500}.checks input{width:auto;accent-color:var(--purple)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}.btn{border:0;border-radius:11px;padding:12px 17px;font:inherit;font-weight:750;cursor:pointer}.primary{background:linear-gradient(100deg,#8b5cf6,#b45cff);color:white;flex:1}.secondary{background:#222235;color:#eee;border:1px solid var(--line)}.btn:active{transform:scale(.98)}
+.result-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.result-head h2{font-size:17px;margin:0}.count{font-size:12px;color:var(--muted)}
+.results{display:grid;gap:9px;margin-top:15px}.item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#181827;border:1px solid #2b2b40;border-radius:12px;padding:11px 12px}.username{direction:ltr;text-align:left;font-weight:700;overflow-wrap:anywhere}.status{font-size:11px;border-radius:30px;padding:5px 9px;white-space:nowrap;background:#493919;color:var(--yellow)}.status.available{background:#123b30;color:var(--green)}.status.taken{background:#451e2a;color:var(--red)}.item-actions{display:flex;align-items:center;gap:8px}.copy{border:1px solid #393950;background:#242438;color:#ddd;border-radius:8px;padding:6px 9px;cursor:pointer}
+.note{color:var(--muted);font-size:12px;line-height:1.8;margin:13px 0 0}.empty{color:var(--muted);text-align:center;padding:24px;border:1px dashed var(--line);border-radius:12px}
+footer{text-align:center;color:#77748b;font-size:12px;padding:22px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.panel{padding:15px}.wrap{margin:22px auto}.item{align-items:flex-start}.item-actions{flex-direction:column;align-items:flex-end}}
 </style>
 </head>
 <body>
-<main>
-<header>
-<h1>✦ LEGEND ✦</h1>
-<h2>USER GENERATOR</h2>
-<p>مولّد اليوزرات الاحترافي</p>
-</header>
-
-<section class="card">
-<label>المنصة</label>
-<select id="platform">
-<option value="general">عام</option>
-<option value="discord">Discord</option>
-<option value="instagram">Instagram</option>
-<option value="tiktok">TikTok</option>
-<option value="roblox">Roblox</option>
-<option value="twitch">Twitch</option>
-<option value="youtube">YouTube</option>
-</select>
-
-<label>نوع اليوزر</label>
-<select id="style">
-<option value="mix">متنوع</option>
-<option value="letters">حروف فقط</option>
-<option value="digits">أرقام فقط</option>
-<option value="alnum">حروف وأرقام</option>
-<option value="cool">فخم</option>
-</select>
-
-<label>طول اليوزر</label>
-<input id="length" type="number" min="2" max="30" value="5">
-
-<label>عدد اليوزرات</label>
-<input id="amount" type="number" min="1" max="1000" value="50">
-
-<label>بداية اليوزر (اختياري)</label>
-<input id="prefix" maxlength="20" placeholder="مثال: legend">
-
-<label>نهاية اليوزر (اختياري)</label>
-<input id="suffix" maxlength="20" placeholder="مثال: 7">
-
-<label><input id="unique" type="checkbox" checked style="width:auto"> منع التكرار</label>
-<label><input id="lower" type="checkbox" checked style="width:auto"> أحرف صغيرة</label>
-
-<div class="actions">
-<button onclick="generate()">⚡ توليد اليوزرات</button>
-<button class="secondary" onclick="clearResults()">مسح</button>
+<main class="wrap">
+<header class="top"><div class="logo">✦</div><h1><span class="grad">LEGEND</span> USER GENERATOR</h1><div class="sub">مولّد يوزرات متعدد المنصات</div></header>
+<section class="panel">
+<div class="grid">
+ <div class="field"><label for="platform">اختر التطبيق</label><select id="platform"><option value="discord">Discord</option><option value="instagram">Instagram</option><option value="tiktok">TikTok</option><option value="telegram">Telegram</option><option value="snapchat">Snapchat</option><option value="x">X</option></select></div>
+ <div class="field"><label for="style">نمط اليوزر</label><select id="style"><option value="mix">متنوع</option><option value="name">حروف وأرقام</option><option value="word">كلمات قصيرة</option><option value="random">عشوائي</option></select></div>
+ <div class="field"><label for="length">طول اليوزر</label><input id="length" type="number" min="2" max="30" value="8"></div>
+ <div class="field"><label for="amount">عدد اليوزرات</label><input id="amount" type="number" min="1" max="100" value="20"></div>
+ <div class="field"><label for="prefix">بداية اختيارية</label><input id="prefix" maxlength="12" placeholder="مثال: legend"></div>
+ <div class="field"><label for="suffix">نهاية اختيارية</label><input id="suffix" maxlength="12" placeholder="مثال: 7"></div>
 </div>
+<div class="checks"><label><input id="unique" type="checkbox" checked> منع التكرار</label><label><input id="lower" type="checkbox" checked> أحرف صغيرة</label></div>
+<div class="actions"><button class="btn primary" id="generate">✦ توليد اليوزرات</button><button class="btn secondary" id="clear">مسح النتائج</button></div>
+<p class="note">تنبيه: هذه النسخة تولّد اقتراحات وتعرض حالة التوفر على أنها «غير مؤكدة». لا توجد واجهة عامة موثوقة تسمح بفحص توفر أسماء المستخدمين مباشرةً على جميع المنصات الست؛ لذلك لا تعتبر أي نتيجة متاحة أو محجوزة من دون تحقق رسمي داخل التطبيق.</p>
 </section>
-
-<section class="card">
-<h3>النتائج: <span id="count">0</span></h3>
-<button onclick="copyAll()">نسخ الكل</button>
-<button class="secondary" onclick="download()">تحميل TXT</button>
-<div class="results" id="results">
-<p>نتائج التوليد ستظهر هنا.</p>
-</div>
+<section class="panel">
+<div class="result-head"><h2>النتائج</h2><span class="count" id="count">0 يوزر</span></div>
+<div class="actions" style="margin-top:12px"><button class="btn secondary" id="copyAll">نسخ الكل</button><button class="btn secondary" id="download">تحميل TXT</button></div>
+<div class="results" id="results"><div class="empty">اضغط «توليد اليوزرات» للبدء</div></div>
 </section>
-
-<p><small>تنبيه: الأداة تولّد اقتراحات فقط ولا تؤكد توفر اليوزر في المنصات.</small></p>
+<footer>LEGEND USER GENERATOR · Made for LEGEND</footer>
 </main>
-
 <script>
-let usernames=[];
-
+const $=id=>document.getElementById(id);
+const limits={discord:{min:2,max:32,chars:/[^a-z0-9._]/g},instagram:{min:1,max:30,chars:/[^a-z0-9._]/g},tiktok:{min:2,max:24,chars:/[^a-zA-Z0-9._]/g},telegram:{min:5,max:32,chars:/[^a-zA-Z0-9_]/g},snapchat:{min:3,max:15,chars:/[^a-zA-Z0-9._-]/g},x:{min:1,max:15,chars:/[^a-zA-Z0-9_]/g}};
+const words=['void','legend','shadow','nova','ghost','raven','pixel','storm','viper','zen','orbit','lunar','echo','blaze','frost','cyber','night','alpha','zero','onyx'];
+const chars='abcdefghijklmnopqrstuvwxyz0123456789';
+let generated=[];
+function random(n){let s='';for(let i=0;i<n;i++)s+=chars[Math.floor(Math.random()*chars.length)];return s}
+function makeCandidate(style,len){
+ if(style==='word'){let w=words[Math.floor(Math.random()*words.length)];return (w+random(Math.max(0,len-w.length))).slice(0,len)}
+ if(style==='name'){let letters='abcdefghijklmnopqrstuvwxyz';return letters[Math.floor(Math.random()*letters.length)]+random(Math.max(0,len-1))}
+ if(style==='random')return random(len);
+ let w=words[Math.floor(Math.random()*words.length)];return Math.random()<.5?(w+random(Math.max(0,len-w.length))).slice(0,len):random(len);
+}
+function normalize(s,platform){let l=limits[platform];s=s.replace(l.chars,'').slice(0,l.max);if($('lower').checked)s=s.toLowerCase();return s}
 function generate(){
- const platform=document.getElementById('platform').value;
- const style=document.getElementById('style').value;
- const length=Math.max(2,Math.min(30,Number(document.getElementById('length').value)||5));
- const amount=Math.max(1,Math.min(1000,Number(document.getElementById('amount').value)||50));
- const prefix=document.getElementById('prefix').value.trim();
- const suffix=document.getElementById('suffix').value.trim();
- const lower=document.getElementById('lower').checked;
- const unique=document.getElementById('unique').checked;
-
- const limits={general:30,discord:32,instagram:30,tiktok:24,roblox:20,twitch:25,youtube:30};
- const max=limits[platform];
- const target=Math.max(2,Math.min(length,max-prefix.length-suffix.length));
- const letters=lower?'abcdefghijklmnopqrstuvwxyz':'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
- const digits='0123456789';
- const cool=['void','shadow','nova','ghost','viper','blaze','zen','frost','echo','raven','legend','storm','zero'];
- let chars=letters;
-
- if(style==='digits')chars=digits;
- if(style==='alnum'||style==='mix'||style==='cool')chars+=digits;
-
- const allowed={
- general:/[^a-zA-Z0-9._-]/g,
- discord:/[^a-z0-9_.]/g,
- instagram:/[^a-z0-9._]/g,
- tiktok:/[^a-z0-9._]/g,
- roblox:/[^a-z0-9_]/g,
- twitch:/[^a-z0-9_]/g,
- youtube:/[^a-zA-Z0-9._-]/g
- };
-
- const set=new Set();
- const output=[];
- let tries=0;
-
- while(output.length<amount && tries<amount*100){
-   tries++;
-   let core='';
-   if(style==='cool' && Math.random()<0.5){
-     core=cool[Math.floor(Math.random()*cool.length)];
-   }
-   while(core.length<target)core+=chars[Math.floor(Math.random()*chars.length)];
-   core=core.slice(0,target);
-   let name=(prefix+core+suffix).replace(allowed[platform],'');
-   if(lower)name=name.toLowerCase();
-   if(name.length<2||name.length>max)continue;
-   if(unique){
-     if(set.has(name))continue;
-     set.add(name);
-   }
-   output.push(name);
- }
- usernames=output;
+ const platform=$('platform').value,lim=limits[platform];
+ const len=Math.max(lim.min,Math.min(lim.max,Number($('length').value)||8));
+ const amount=Math.max(1,Math.min(100,Number($('amount').value)||20));
+ $('length').value=len;$('amount').value=amount;
+ const prefix=normalize($('prefix').value,platform),suffix=normalize($('suffix').value,platform);
+ generated=[];let attempts=0;
+ while(generated.length<amount&&attempts<amount*30){attempts++;let room=Math.max(lim.min,Math.min(lim.max,len-prefix.length-suffix.length));let core=makeCandidate($('style').value,room);let u=normalize(prefix+core+suffix,platform);if(u.length<lim.min)continue;if(!$('unique').checked||!generated.includes(u))generated.push(u)}
  render();
 }
-
 function render(){
- const root=document.getElementById('results');
- root.innerHTML='';
- document.getElementById('count').textContent=usernames.length;
- if(!usernames.length){root.textContent='لم يتم توليد أي يوزر.';return;}
- usernames.forEach(name=>{
-   const item=document.createElement('div');
-   item.className='item';
-   const span=document.createElement('span');
-   span.textContent=name;
-   const btn=document.createElement('button');
-   btn.textContent='نسخ';
-   btn.onclick=()=>copyText(name);
-   item.append(span,btn);
-   root.appendChild(item);
- });
+ $('count').textContent=generated.length+' يوزر';
+ if(!generated.length){$('results').innerHTML='<div class="empty">ماكو نتائج. جرّب إعدادات ثانية.</div>';return}
+ $('results').innerHTML='';
+ generated.forEach((u,i)=>{let row=document.createElement('div');row.className='item';let name=document.createElement('span');name.className='username';name.textContent=u;let right=document.createElement('div');right.className='item-actions';let status=document.createElement('span');status.className='status';status.textContent='غير مؤكد';let b=document.createElement('button');b.className='copy';b.textContent='نسخ';b.onclick=()=>copy(u);right.append(status,b);row.append(name,right);$('results').append(row)});
 }
-
-async function copyText(text){
- try{
-   await navigator.clipboard.writeText(text);
-   alert('تم النسخ!');
- }catch(e){
-   const t=document.createElement('textarea');
-   t.value=text;document.body.appendChild(t);
-   t.select();document.execCommand('copy');t.remove();
-   alert('تم النسخ!');
- }
-}
-
-function copyAll(){
- if(!usernames.length)return alert('ولد يوزرات أولاً');
- copyText(usernames.join('\n'));
-}
-
-function download(){
- if(!usernames.length)return alert('ولد يوزرات أولاً');
- const blob=new Blob(['\uFEFF'+usernames.join('\n')],{type:'text/plain;charset=utf-8'});
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');
- a.href=url;a.download='LEGEND-USERNAMES.txt';
- a.click();
- URL.revokeObjectURL(url);
-}
-
-function clearResults(){
- usernames=[];
- render();
-}
+async function copy(t){try{await navigator.clipboard.writeText(t)}catch(e){let x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();document.execCommand('copy');x.remove()}}
+$('generate').onclick=generate;
+$('clear').onclick=()=>{generated=[];render();$('results').innerHTML='<div class="empty">تم مسح النتائج</div>'};
+$('copyAll').onclick=()=>copy(generated.join('\n'));
+$('download').onclick=()=>{if(!generated.length)return;let blob=new Blob([generated.join('\n')],{type:'text/plain;charset=utf-8'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='LEGEND-USERNAMES.txt';a.click();URL.revokeObjectURL(a.href)};
+$('platform').onchange=()=>{let l=limits[$('platform').value];$('length').min=l.min;$('length').max=l.max;$('length').value=Math.max(l.min,Math.min(l.max,Number($('length').value)||8))};
 </script>
-</body>
-</html>
+</body></html>
