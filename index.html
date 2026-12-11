@@ -134,182 +134,263 @@ footer{text-align:center;color:#77748b;font-size:12px;padding:22px}
 </main>
 
 <script>
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-const limits={
-discord:{min:2,max:32,chars:/[^a-z0-9._]/g},
-instagram:{min:1,max:30,chars:/[^a-z0-9._]/g},
-tiktok:{min:2,max:24,chars:/[^a-zA-Z0-9._]/g},
-telegram:{min:5,max:32,chars:/[^a-zA-Z0-9_]/g},
-snapchat:{min:3,max:15,chars:/[^a-zA-Z0-9._-]/g},
-x:{min:1,max:15,chars:/[^a-zA-Z0-9_]/g}
+const API = "https://legend-user-checker.m-barony58.workers.dev";
+
+const limits = {
+  discord:{min:2,max:32,chars:/[^a-z0-9._]/g},
+  instagram:{min:1,max:30,chars:/[^a-z0-9._]/g},
+  tiktok:{min:2,max:24,chars:/[^a-zA-Z0-9._]/g},
+  telegram:{min:5,max:32,chars:/[^a-zA-Z0-9_]/g},
+  snapchat:{min:3,max:15,chars:/[^a-zA-Z0-9._-]/g},
+  x:{min:1,max:15,chars:/[^a-zA-Z0-9_]/g}
 };
 
-const words=[
-'void','legend','shadow','nova','ghost','raven','pixel',
-'storm','viper','zen','orbit','lunar','echo','blaze',
-'frost','cyber','night','alpha','zero','onyx'
+const words = [
+  'void','legend','shadow','nova','ghost','raven',
+  'pixel','storm','viper','zen','orbit','lunar',
+  'echo','blaze','frost','cyber','night','alpha',
+  'zero','onyx'
 ];
 
-const chars='abcdefghijklmnopqrstuvwxyz0123456789';
-let generated=[];
+const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
 
-function random(n){
-let s='';
-for(let i=0;i<n;i++){
-s+=chars[Math.floor(Math.random()*chars.length)];
-}
-return s;
-}
+let generated = [];
+let checking = false;
 
-function makeCandidate(style,len){
-if(style==='word'){
-let w=words[Math.floor(Math.random()*words.length)];
-return (w+random(Math.max(0,len-w.length))).slice(0,len);
+function random(n) {
+  let s = '';
+  for(let i=0;i<n;i++) {
+    s += chars[Math.floor(Math.random()*chars.length)];
+  }
+  return s;
 }
 
-if(style==='name'){
-let letters='abcdefghijklmnopqrstuvwxyz';
-return letters[Math.floor(Math.random()*letters.length)]+random(Math.max(0,len-1));
+function makeCandidate(style,len) {
+  if(style === 'word') {
+    let w = words[Math.floor(Math.random()*words.length)];
+    return (w+random(Math.max(0,len-w.length))).slice(0,len);
+  }
+
+  if(style === 'name') {
+    let letters = 'abcdefghijklmnopqrstuvwxyz';
+    return letters[Math.floor(Math.random()*letters.length)] +
+      random(Math.max(0,len-1));
+  }
+
+  if(style === 'random') return random(len);
+
+  let w = words[Math.floor(Math.random()*words.length)];
+
+  return Math.random()<.5
+    ? (w+random(Math.max(0,len-w.length))).slice(0,len)
+    : random(len);
 }
 
-if(style==='random')return random(len);
-
-let w=words[Math.floor(Math.random()*words.length)];
-return Math.random()<.5
-?(w+random(Math.max(0,len-w.length))).slice(0,len)
-:random(len);
+function normalize(s,platform) {
+  let l = limits[platform];
+  s = s.replace(l.chars,'').slice(0,l.max);
+  if($('lower').checked) s=s.toLowerCase();
+  return s;
 }
 
-function normalize(s,platform){
-let l=limits[platform];
-s=s.replace(l.chars,'').slice(0,l.max);
-if($('lower').checked)s=s.toLowerCase();
-return s;
+function generate() {
+  if(checking) return;
+
+  const platform = $('platform').value;
+  const lim = limits[platform];
+
+  const len = Math.max(lim.min,Math.min(
+    lim.max,Number($('length').value)||8
+  ));
+
+  const amount = Math.max(1,Math.min(
+    100,Number($('amount').value)||20
+  ));
+
+  $('length').value = len;
+  $('amount').value = amount;
+
+  const prefix = normalize($('prefix').value,platform);
+  const suffix = normalize($('suffix').value,platform);
+
+  generated = [];
+  let attempts = 0;
+
+  while(generated.length < amount && attempts < amount*30) {
+    attempts++;
+
+    let room = Math.max(
+      lim.min,
+      Math.min(lim.max,len-prefix.length-suffix.length)
+    );
+
+    let core = makeCandidate($('style').value,room);
+    let u = normalize(prefix+core+suffix,platform);
+
+    if(u.length < lim.min) continue;
+
+    if(!$('unique').checked || !generated.includes(u)) {
+      generated.push({
+        username:u,
+        result:null,
+        message:'لم يتم الفحص'
+      });
+    }
+  }
+
+  render();
 }
 
-function generate(){
-const platform=$('platform').value;
-const lim=limits[platform];
+function render() {
+  $('count').textContent = generated.length+' يوزر';
+  $('results').innerHTML = '';
 
-const len=Math.max(lim.min,Math.min(lim.max,Number($('length').value)||8));
-const amount=Math.max(1,Math.min(100,Number($('amount').value)||20));
+  if(!generated.length) {
+    $('results').innerHTML =
+      '<div class="empty">ماكو نتائج. جرّب إعدادات ثانية.</div>';
+    return;
+  }
 
-$('length').value=len;
-$('amount').value=amount;
+  generated.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'item';
 
-const prefix=normalize($('prefix').value,platform);
-const suffix=normalize($('suffix').value,platform);
+    const name = document.createElement('span');
+    name.className = 'username';
+    name.textContent = item.username;
 
-generated=[];
-let attempts=0;
+    const right = document.createElement('div');
+    right.className = 'item-actions';
 
-while(generated.length<amount&&attempts<amount*30){
-attempts++;
+    const status = document.createElement('span');
+    status.className = 'status';
+    status.textContent = item.message;
 
-let room=Math.max(
-lim.min,
-Math.min(lim.max,len-prefix.length-suffix.length)
-);
+    const b = document.createElement('button');
+    b.className = 'copy';
+    b.textContent = 'نسخ';
+    b.onclick = () => copy(item.username);
 
-let core=makeCandidate($('style').value,room);
-let u=normalize(prefix+core+suffix,platform);
+    right.append(status,b);
+    row.append(name,right);
 
-if(u.length<lim.min)continue;
-
-if(!$('unique').checked||!generated.includes(u)){
-generated.push(u);
-}
-}
-
-render();
-}
-
-function render(){
-$('count').textContent=generated.length+' يوزر';
-
-if(!generated.length){
-$('results').innerHTML='<div class="empty">ماكو نتائج. جرّب إعدادات ثانية.</div>';
-return;
+    $('results').append(row);
+  });
 }
 
-$('results').innerHTML='';
+async function checkAll() {
+  if(checking || !generated.length) return;
 
-generated.forEach((u,i)=>{
-let row=document.createElement('div');
-row.className='item';
+  checking = true;
 
-let name=document.createElement('span');
-name.className='username';
-name.textContent=u;
+  const button = $('checkAll');
+  button.disabled = true;
+  button.textContent = 'جاري الفحص...';
 
-let right=document.createElement('div');
-right.className='item-actions';
+  const platform = $('platform').value;
 
-let status=document.createElement('span');
-status.className='status';
-status.textContent='غير مؤكد';
+  for(let i=0;i<generated.length;i++) {
+    const item = generated[i];
 
-let b=document.createElement('button');
-b.className='copy';
-b.textContent='نسخ';
-b.onclick=()=>copy(u);
+    item.message = 'جاري الفحص...';
+    render();
 
-right.append(status,b);
-row.append(name,right);
-$('results').append(row);
-});
+    try {
+      const endpoint = new URL(API+'/check');
+
+      endpoint.searchParams.set('platform',platform);
+      endpoint.searchParams.set('username',item.username);
+
+      const response = await fetch(endpoint.toString());
+      const data = await response.json();
+
+      item.result = data.result;
+
+      const messages = {
+        profile_found:'صفحة موجودة',
+        not_found_unconfirmed:'غير موجودة ظاهرياً - غير مؤكد',
+        uncheckable:'تعذّر الفحص',
+        invalid:'اسم غير صالح'
+      };
+
+      item.message = messages[data.result] || 'تعذّر الفحص';
+
+    } catch(error) {
+      item.result = 'uncheckable';
+      item.message = 'خطأ بالاتصال';
+    }
+
+    render();
+
+    // تقليل الضغط على المنصات
+    await new Promise(resolve => setTimeout(resolve,1000));
+  }
+
+  checking = false;
+  button.disabled = false;
+  button.textContent = '🔎 فحص التوفر';
 }
 
-async function copy(t){
-try{
-await navigator.clipboard.writeText(t);
-}catch(e){
-let x=document.createElement('textarea');
-x.value=t;
-document.body.append(x);
-x.select();
-document.execCommand('copy');
-x.remove();
-}
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch(e) {
+    const x = document.createElement('textarea');
+    x.value = text;
+    document.body.append(x);
+    x.select();
+    document.execCommand('copy');
+    x.remove();
+  }
 }
 
-$('generate').onclick=generate;
+$('generate').onclick = generate;
+$('checkAll').onclick = checkAll;
 
-$('clear').onclick=()=>{
-generated=[];
-render();
-$('results').innerHTML='<div class="empty">تم مسح النتائج</div>';
+$('clear').onclick = () => {
+  if(checking) return;
+  generated = [];
+  render();
+  $('results').innerHTML =
+    '<div class="empty">تم مسح النتائج</div>';
 };
 
-$('copyAll').onclick=()=>copy(generated.join('\n'));
+$('copyAll').onclick = () =>
+  copy(generated.map(x=>x.username).join('\n'));
 
-$('download').onclick=()=>{
-if(!generated.length)return;
+$('download').onclick = () => {
+  if(!generated.length) return;
 
-let blob=new Blob(
-[generated.join('\n')],
-{type:'text/plain;charset=utf-8'}
-);
+  const lines = generated.map(x =>
+    x.username+' | '+x.message
+  );
 
-let a=document.createElement('a');
-a.href=URL.createObjectURL(blob);
-a.download='LEGEND-USERNAMES.txt';
-a.click();
-URL.revokeObjectURL(a.href);
+  const blob = new Blob(
+    [lines.join('\n')],
+    {type:'text/plain;charset=utf-8'}
+  );
+
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'LEGEND-USERNAMES.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
 };
 
-$('platform').onchange=()=>{
-let l=limits[$('platform').value];
+$('platform').onchange = () => {
+  let l = limits[$('platform').value];
 
-$('length').min=l.min;
-$('length').max=l.max;
+  $('length').min = l.min;
+  $('length').max = l.max;
 
-$('length').value=Math.max(
-l.min,
-Math.min(l.max,Number($('length').value)||8)
-);
+  $('length').value = Math.max(
+    l.min,
+    Math.min(l.max,Number($('length').value)||8)
+  );
 };
 </script>
+
 </body>
 </html>
